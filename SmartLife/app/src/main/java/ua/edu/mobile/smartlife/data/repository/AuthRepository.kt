@@ -1,6 +1,8 @@
 package ua.edu.mobile.smartlife.data.repository
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import retrofit2.HttpException
@@ -19,12 +21,21 @@ class AuthRepository(
     private val api: AuthApi,
     private val sessionStorage: SessionStorage
 ) {
-    val session: Flow<Session?> = sessionStorage.session
+    /** Тимчасова сесія в пам'яті (коли «Запам'ятати мене» вимкнено). */
+    private val inMemorySession = MutableStateFlow<Session?>(null)
+
+    val session: Flow<Session?> = combine(inMemorySession, sessionStorage.session) { temporary, saved ->
+        temporary ?: saved
+    }
 
     val isLoggedIn: Flow<Boolean> = session.map { it != null }
 
-    /** Вхід: надсилаємо логін і пароль, у відповідь отримуємо токени і зберігаємо сесію. */
-    suspend fun login(username: String, password: String): Session {
+    /**
+     * Вхід: надсилаємо логін і пароль, отримуємо токени.
+     * Якщо [rememberMe] == true — зберігаємо сесію в DataStore (зашифровано).
+     * Якщо false — тримаємо сесію лише в пам'яті, тож при закритті застосунку вона очиститься.
+     */
+    suspend fun login(username: String, password: String, rememberMe: Boolean = true): Session {
         val response = try {
             api.login(LoginRequest(username.trim(), password))
         } catch (e: HttpException) {
@@ -40,7 +51,13 @@ class AuthRepository(
             accessToken = response.accessToken,
             refreshToken = response.refreshToken
         )
-        sessionStorage.save(session)
+        if (rememberMe) {
+            inMemorySession.value = null
+            sessionStorage.save(session)
+        } else {
+            sessionStorage.clear()
+            inMemorySession.value = session
+        }
         return session
     }
 
@@ -57,7 +74,7 @@ class AuthRepository(
      * пробуємо один раз оновити його через refreshToken і повторити запит.
      */
     suspend fun fetchProfile(): UserDto {
-        val current = sessionStorage.session.first() ?: throw AuthException("Сесію не знайдено")
+        val current = session.first() ?: throw AuthException("Сесію не знайдено")
         return try {
             api.me(bearer(current.accessToken))
         } catch (e: HttpException) {
@@ -68,12 +85,25 @@ class AuthRepository(
                 logout() // refreshToken теж недійсний — потрібно увійти знову
                 throw AuthException("Сесія завершилася. Увійдіть знову")
             }
-            sessionStorage.updateTokens(tokens.accessToken, tokens.refreshToken)
+            if (inMemorySession.value != null) {
+                inMemorySession.value = current.copy(
+                    accessToken = tokens.accessToken,
+                    refreshToken = tokens.refreshToken
+                )
+            } else {
+                sessionStorage.updateTokens(tokens.accessToken, tokens.refreshToken)
+            }
             api.me(bearer(tokens.accessToken))
         }
     }
 
+    /** Очищає тимчасову сесію, якщо користувач увійшов із вимкненим «Запам'ятати мене». */
+    fun clearTransientSession() {
+        inMemorySession.value = null
+    }
+
     suspend fun logout() {
+        inMemorySession.value = null
         sessionStorage.clear()
     }
 

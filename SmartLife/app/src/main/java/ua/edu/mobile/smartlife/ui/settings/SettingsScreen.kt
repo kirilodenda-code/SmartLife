@@ -69,6 +69,7 @@ fun SettingsScreen(
         reminderStatus = reminderStatus,
         onRemindersChange = viewModel::setReminders,
         onRunReminderNow = viewModel::runReminderNow,
+        onRunDailySummaryNow = viewModel::runDailySummaryNow,
         onBack = onBack,
         onSaveName = viewModel::setUserName,
         onThemeChange = viewModel::setThemeMode,
@@ -88,7 +89,8 @@ fun SettingsContent(
     onSaveName: (String) -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
     onWaterGoalChange: (Double) -> Unit,
-    onTestNotification: () -> Unit
+    onTestNotification: () -> Unit,
+    onRunDailySummaryNow: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -183,6 +185,9 @@ fun SettingsContent(
                 OutlinedButton(onClick = onTestNotification) {
                     Icon(Icons.Filled.NotificationsActive, contentDescription = null)
                     Text("Надіслати тестове нагадування", modifier = Modifier.padding(start = 8.dp))
+                }
+                OutlinedButton(onClick = onRunDailySummaryNow) {
+                    Text("Перевірити підсумок дня")
                 }
                 ReminderSettings(
                     settings = settings,
