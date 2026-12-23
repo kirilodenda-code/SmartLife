@@ -17,7 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
     // Стан екрана: при зміні clicks Compose автоматично перемальовує текст
-    var clicks by remember { mutableIntStateOf(0) }
+    var clicks by rememberSaveable { mutableIntStateOf(0) }
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -66,6 +66,21 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(text = "Кількість натискань: $clicks")
+
+        // Текст з'являється, коли натискань 10 або більше
+        if (clicks >= 10) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Вітаю! Ви досягли 10 натискань",
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+        // Кнопка «Скинути» обнуляє лічильник
+        Button(onClick = { clicks = 0 }) {
+            Text("Скинути")
+        }
     }
 }
 
