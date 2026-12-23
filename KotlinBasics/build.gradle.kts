@@ -9,3 +9,6 @@ application {
     // Щоб українські літери коректно виводилися в консоль Windows
     applicationDefaultJvmArgs = listOf("-Dstdout.encoding=UTF-8")
 }
+tasks.withType<JavaExec> {
+    jvmArgs("-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
+}
