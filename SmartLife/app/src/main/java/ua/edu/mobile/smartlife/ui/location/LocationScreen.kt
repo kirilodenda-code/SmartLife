@@ -1,5 +1,6 @@
 package ua.edu.mobile.smartlife.ui.location
 
+import android.location.Location
 import android.Manifest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -85,6 +86,16 @@ fun LocationScreen(
             }
 
             LocationCard(location = uiState.location)
+
+            val first = uiState.firstLocation
+            val current = uiState.location
+            if (first != null && current != null) {
+                val result = FloatArray(1) // сюди Android запише відстань у метрах
+                Location.distanceBetween(
+                    first.latitude, first.longitude, current.latitude, current.longitude, result
+                )
+                Text("Відстань від першого вимірювання: %.0f м".format(result[0]))
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = viewModel::requestCurrentLocation, enabled = !uiState.isLoading) {

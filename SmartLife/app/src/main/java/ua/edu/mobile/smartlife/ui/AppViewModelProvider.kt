@@ -65,7 +65,8 @@ object AppViewModelProvider {
             LocationViewModel(smartLifeApplication().container.locationClient)
         }
         initializer {
-            SensorsViewModel(smartLifeApplication().container.sensorReader)
+            val container = smartLifeApplication().container
+            SensorsViewModel(container.sensorReader, container.recordRepository)
         }
         initializer {
             val container = smartLifeApplication().container
