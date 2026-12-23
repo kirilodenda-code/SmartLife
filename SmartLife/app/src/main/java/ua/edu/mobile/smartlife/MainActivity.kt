@@ -41,4 +41,12 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onDestroy() {
+        // Якщо «Запам'ятати мене» вимкнено, при закритті застосунку (не при повороті екрана) очищаємо тимчасову сесію
+        if (isFinishing && !isChangingConfigurations) {
+            (application as SmartLifeApplication).container.authRepository.clearTransientSession()
+        }
+        super.onDestroy()
+    }
 }

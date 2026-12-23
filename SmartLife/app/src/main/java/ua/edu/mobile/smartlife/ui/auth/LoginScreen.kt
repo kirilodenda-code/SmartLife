@@ -3,6 +3,7 @@ package ua.edu.mobile.smartlife.ui.auth
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +31,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -66,6 +68,7 @@ fun LoginScreen(
         uiState = uiState,
         onUsernameChange = viewModel::onUsernameChange,
         onPasswordChange = viewModel::onPasswordChange,
+        onRememberMeChange = viewModel::onRememberMeChange,
         onLoginClick = { viewModel.login(onSuccess = onLoggedIn) },
         onRegisterClick = onRegisterClick
     )
@@ -78,7 +81,8 @@ fun LoginContent(
     onUsernameChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onLoginClick: () -> Unit,
-    onRegisterClick: () -> Unit
+    onRegisterClick: () -> Unit,
+    onRememberMeChange: (Boolean) -> Unit = {}
 ) {
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
@@ -145,6 +149,20 @@ fun LoginContent(
                     .fillMaxWidth()
                     .testTag("password")
             )
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Запам'ятати мене", style = MaterialTheme.typography.bodyMedium)
+                Switch(
+                    checked = uiState.rememberMe,
+                    onCheckedChange = onRememberMeChange,
+                    enabled = !uiState.isLoading,
+                    modifier = Modifier.testTag("rememberMeSwitch")
+                )
+            }
 
             uiState.error?.let {
                 Text(

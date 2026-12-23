@@ -48,6 +48,8 @@ class SettingsViewModel(
 
     fun runReminderNow() = reminderScheduler.runOnceNow()
 
+    fun runDailySummaryNow() = reminderScheduler.runDailySummaryNow()
+
     fun sendTestNotification() {
         notificationHelper.showWaterReminder("Тестове нагадування: час випити склянку води 💧")
     }

@@ -53,13 +53,21 @@ class NotificationHelper(private val context: Context) : HealthAlerts {
         return permissionGranted && manager.areNotificationsEnabled()
     }
 
-    /** Нагадування випити води з кнопкою дії «Випив склянку». */
+    /** Нагадування випити води з діями «Випив склянку» та «Нагадати пізніше» (через 10 хв). */
     fun showWaterReminder(text: String = "Час випити склянку води 💧") {
-        // Дія кнопки: широкомовне повідомлення (broadcast) до нашого WaterActionReceiver
+        // Дія 1: широкомовне повідомлення (broadcast) до нашого WaterActionReceiver
         val drinkIntent = Intent(context, WaterActionReceiver::class.java)
             .setAction(WaterActionReceiver.ACTION_DRINK_WATER)
         val drinkPendingIntent = PendingIntent.getBroadcast(
             context, REQUEST_DRINK, drinkIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        // Дія 2: приховати сповіщення й показати його знову через 10 хвилин (WorkManager)
+        val remindLaterIntent = Intent(context, WaterActionReceiver::class.java)
+            .setAction(WaterActionReceiver.ACTION_REMIND_LATER)
+        val remindLaterPendingIntent = PendingIntent.getBroadcast(
+            context, REQUEST_REMIND_LATER, remindLaterIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -70,8 +78,26 @@ class NotificationHelper(private val context: Context) : HealthAlerts {
             .setContentIntent(openAppIntent())     // натискання на сповіщення відкриває застосунок
             .setAutoCancel(true)                   // і прибирає сповіщення
             .addAction(R.drawable.ic_notification, "Випив склянку", drinkPendingIntent)
+            .addAction(R.drawable.ic_notification, "Нагадати пізніше", remindLaterPendingIntent)
             .build()
         notify(ID_WATER_REMINDER, notification)
+    }
+
+    /** Щоденний підсумок дня о 21:00 (вода, пульс, сон). */
+    fun showDailySummary(waterLiters: Double, lastPulse: Double?, lastSleep: Double?) {
+        val pulseText = lastPulse?.let { "${it.toInt()} уд/хв" } ?: "немає даних"
+        val sleepText = lastSleep?.let { "%.1f год".format(it) } ?: "немає даних"
+        val summaryText = "Вода: %.2f л • Пульс: %s • Сон: %s".format(waterLiters, pulseText, sleepText)
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Підсумок дня")
+            .setContentText("Вода: %.2f л, пульс: %s, сон: %s".format(waterLiters, pulseText, sleepText))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(summaryText))
+            .setContentIntent(openAppIntent())
+            .setAutoCancel(true)
+            .build()
+        notify(ID_DAILY_SUMMARY, notification)
     }
 
     /** Попередження з високим пріоритетом (показується як спливаюче). */
@@ -119,8 +145,10 @@ class NotificationHelper(private val context: Context) : HealthAlerts {
         const val CHANNEL_ALERTS = "health_alerts"
         const val ID_WATER_REMINDER = 1001
         const val ID_PULSE_ALERT = 1002
+        const val ID_DAILY_SUMMARY = 1003
         private const val REQUEST_OPEN_APP = 1
         private const val REQUEST_DRINK = 2
+        private const val REQUEST_REMIND_LATER = 3
         const val HIGH_PULSE_THRESHOLD = 100
     }
 }
