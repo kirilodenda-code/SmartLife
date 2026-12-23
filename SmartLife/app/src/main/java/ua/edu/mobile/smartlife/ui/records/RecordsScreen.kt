@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.EventNote
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,8 +42,11 @@ fun RecordsScreen(
     viewModel: RecordsViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val records by viewModel.records.collectAsStateWithLifecycle()
+    val selectedType by viewModel.selectedType.collectAsStateWithLifecycle()
     RecordsContent(
         records = records,
+        selectedType = selectedType,
+        onSelectType = viewModel::selectType,
         onAddRecord = viewModel::addRecord,
         onRecordClick = onRecordClick
     )
@@ -56,7 +61,9 @@ fun RecordsScreen(
 fun RecordsContent(
     records: List<HealthRecord>,
     onAddRecord: (RecordType, Double, String) -> Unit,
-    onRecordClick: (Long) -> Unit
+    onRecordClick: (Long) -> Unit,
+    selectedType: RecordType? = null,
+    onSelectType: (RecordType?) -> Unit = {}
 ) {
     // Стан діалогу — суто UI-стан, тому лишається локальним
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
@@ -69,19 +76,24 @@ fun RecordsContent(
             }
         }
     ) { innerPadding ->
-        if (records.isEmpty()) {
-            EmptyRecords(modifier = Modifier.padding(innerPadding))
-            return@Scaffold
-        }
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(innerPadding)
         ) {
-            items(records, key = { it.id }) { record ->
-                RecordCard(record = record, onClick = { onRecordClick(record.id) })
+            TypeFilter(selectedType = selectedType, onSelectType = onSelectType)
+            if (records.isEmpty()) {
+                EmptyRecords()
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(records, key = { it.id }) { record ->
+                        RecordCard(record = record, onClick = { onRecordClick(record.id) })
+                    }
+                }
             }
         }
     }
@@ -94,6 +106,30 @@ fun RecordsContent(
                 showAddDialog = false
             }
         )
+    }
+}
+
+/** Ряд чипів для фільтрації журналу за типом запису. */
+@Composable
+private fun TypeFilter(selectedType: RecordType?, onSelectType: (RecordType?) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item {
+            FilterChip(
+                selected = selectedType == null,
+                onClick = { onSelectType(null) },
+                label = { Text("Усі") }
+            )
+        }
+        items(RecordType.entries) { type ->
+            FilterChip(
+                selected = selectedType == type,
+                onClick = { onSelectType(type) },
+                label = { Text(type.title) }
+            )
+        }
     }
 }
 

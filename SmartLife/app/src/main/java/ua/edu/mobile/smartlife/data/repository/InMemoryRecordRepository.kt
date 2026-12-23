@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ua.edu.mobile.smartlife.data.model.HealthRecord
+import ua.edu.mobile.smartlife.data.model.RecordType
 
 /**
  * Реалізація репозиторію в оперативній пам'яті.
@@ -20,6 +21,9 @@ class InMemoryRecordRepository(
 
     override fun observeRecord(id: Long): Flow<HealthRecord?> =
         records.map { list -> list.find { it.id == id } }
+
+    override fun observeRecordsByType(type: RecordType): Flow<List<HealthRecord>> =
+        records.map { list -> list.filter { it.type == type } }
 
     override suspend fun addRecord(record: HealthRecord): Long {
         var newId = 0L

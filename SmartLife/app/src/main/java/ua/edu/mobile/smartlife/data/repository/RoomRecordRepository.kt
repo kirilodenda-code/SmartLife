@@ -6,6 +6,7 @@ import ua.edu.mobile.smartlife.data.local.RecordDao
 import ua.edu.mobile.smartlife.data.local.toEntity
 import ua.edu.mobile.smartlife.data.local.toModel
 import ua.edu.mobile.smartlife.data.model.HealthRecord
+import ua.edu.mobile.smartlife.data.model.RecordType
 
 /** Реалізація репозиторію на базі Room: дані зберігаються між запусками. */
 class RoomRecordRepository(
@@ -17,6 +18,9 @@ class RoomRecordRepository(
 
     override fun observeRecord(id: Long): Flow<HealthRecord?> =
         dao.observeById(id).map { it?.toModel() }
+
+    override fun observeRecordsByType(type: RecordType): Flow<List<HealthRecord>> =
+        dao.observeByType(type.name).map { list -> list.map { it.toModel() } }
 
     override suspend fun addRecord(record: HealthRecord): Long =
         dao.insert(record.copy(id = 0).toEntity())
