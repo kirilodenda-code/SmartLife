@@ -2,6 +2,7 @@ package ua.edu.mobile.smartlife.data.repository
 
 import kotlinx.coroutines.flow.Flow
 import ua.edu.mobile.smartlife.data.model.HealthRecord
+import ua.edu.mobile.smartlife.data.model.RecordType
 
 /**
  * Репозиторій — єдине джерело даних про записи для решти застосунку.
@@ -12,6 +13,9 @@ interface RecordRepository {
     fun observeRecords(): Flow<List<HealthRecord>>
 
     fun observeRecord(id: Long): Flow<HealthRecord?>
+
+    /** Записи лише одного типу. */
+    fun observeRecordsByType(type: RecordType): Flow<List<HealthRecord>>
 
     suspend fun addRecord(record: HealthRecord): Long
 

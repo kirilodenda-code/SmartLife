@@ -20,6 +20,9 @@ interface RecordDao {
     @Query("SELECT * FROM records WHERE id = :id")
     fun observeById(id: Long): Flow<RecordEntity?>
 
+    @Query("SELECT * FROM records WHERE type = :type ORDER BY created_at DESC")
+    fun observeByType(type: String): Flow<List<RecordEntity>>
+
     // CREATE: повертає id нового рядка
     @Insert
     suspend fun insert(record: RecordEntity): Long
