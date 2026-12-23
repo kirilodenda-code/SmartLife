@@ -9,8 +9,12 @@ data class Weather(
     val description: String,
     val weatherCode: Int,
     val latitude: Double,
-    val longitude: Double
+    val longitude: Double,
+    val forecast: List<DayForecast> = emptyList()
 )
+
+/** Прогноз на один день. */
+data class DayForecast(val date: String, val max: Double, val min: Double)
 
 /** Розшифровка коду погоди WMO (https://open-meteo.com/en/docs, розділ "WMO Weather interpretation codes"). */
 fun weatherCodeToText(code: Int): String = when (code) {
