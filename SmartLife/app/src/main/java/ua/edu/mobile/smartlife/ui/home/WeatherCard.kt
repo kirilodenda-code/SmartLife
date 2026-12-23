@@ -91,6 +91,17 @@ fun WeatherCard(
                             Icon(Icons.Filled.Refresh, contentDescription = "Оновити погоду")
                         }
                     }
+                    if (weather.forecast.isNotEmpty()) {
+                        // Дата приходить як 2026-12-23, показуємо 23.12
+                        Text(
+                            text = weather.forecast.joinToString("   ") { day ->
+                                val date = day.date.takeLast(2) + "." + day.date.substring(5, 7)
+                                "$date: ${day.min.roundToInt()}…${day.max.roundToInt()}°"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
                 }
             }
         }

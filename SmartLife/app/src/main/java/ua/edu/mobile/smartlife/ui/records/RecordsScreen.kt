@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,6 +18,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -43,8 +45,11 @@ fun RecordsScreen(
 ) {
     val records by viewModel.records.collectAsStateWithLifecycle()
     val selectedType by viewModel.selectedType.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
     RecordsContent(
         records = records,
+        query = query,
+        onSearch = viewModel::search,
         selectedType = selectedType,
         onSelectType = viewModel::selectType,
         onAddRecord = viewModel::addRecord,
@@ -63,7 +68,9 @@ fun RecordsContent(
     onAddRecord: (RecordType, Double, String) -> Unit,
     onRecordClick: (Long) -> Unit,
     selectedType: RecordType? = null,
-    onSelectType: (RecordType?) -> Unit = {}
+    onSelectType: (RecordType?) -> Unit = {},
+    query: String = "",
+    onSearch: (String) -> Unit = {}
 ) {
     // Стан діалогу — суто UI-стан, тому лишається локальним
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
@@ -81,6 +88,15 @@ fun RecordsContent(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = onSearch,
+                label = { Text("Пошук за нотаткою") },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            )
             TypeFilter(selectedType = selectedType, onSelectType = onSelectType)
             if (records.isEmpty()) {
                 EmptyRecords()

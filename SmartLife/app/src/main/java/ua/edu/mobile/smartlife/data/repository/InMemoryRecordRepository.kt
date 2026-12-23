@@ -25,6 +25,9 @@ class InMemoryRecordRepository(
     override fun observeRecordsByType(type: RecordType): Flow<List<HealthRecord>> =
         records.map { list -> list.filter { it.type == type } }
 
+    override fun searchByNote(query: String): Flow<List<HealthRecord>> =
+        records.map { list -> list.filter { it.note.contains(query, ignoreCase = true) } }
+
     override suspend fun addRecord(record: HealthRecord): Long {
         var newId = 0L
         records.update { current ->

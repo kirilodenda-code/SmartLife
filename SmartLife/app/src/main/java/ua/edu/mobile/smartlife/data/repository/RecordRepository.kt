@@ -17,6 +17,9 @@ interface RecordRepository {
     /** Записи лише одного типу. */
     fun observeRecordsByType(type: RecordType): Flow<List<HealthRecord>>
 
+    /** Записи, у нотатці яких є заданий текст. */
+    fun searchByNote(query: String): Flow<List<HealthRecord>>
+
     suspend fun addRecord(record: HealthRecord): Long
 
     suspend fun updateRecord(record: HealthRecord)

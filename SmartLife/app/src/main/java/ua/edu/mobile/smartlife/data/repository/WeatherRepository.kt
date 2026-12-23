@@ -1,5 +1,6 @@
 package ua.edu.mobile.smartlife.data.repository
 
+import ua.edu.mobile.smartlife.data.model.DayForecast
 import ua.edu.mobile.smartlife.data.model.Weather
 import ua.edu.mobile.smartlife.data.model.weatherCodeToText
 import ua.edu.mobile.smartlife.data.remote.WeatherApi
@@ -24,7 +25,12 @@ class NetworkWeatherRepository(
             description = weatherCodeToText(response.current.weatherCode),
             weatherCode = response.current.weatherCode,
             latitude = response.latitude,
-            longitude = response.longitude
+            longitude = response.longitude,
+            forecast = response.daily?.let { daily ->
+                daily.time.indices.map { i ->
+                    DayForecast(daily.time[i], daily.maxTemperature[i], daily.minTemperature[i])
+                }
+            } ?: emptyList()
         )
     }
 }

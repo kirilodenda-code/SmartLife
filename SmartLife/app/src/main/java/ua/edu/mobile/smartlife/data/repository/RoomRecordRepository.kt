@@ -22,6 +22,9 @@ class RoomRecordRepository(
     override fun observeRecordsByType(type: RecordType): Flow<List<HealthRecord>> =
         dao.observeByType(type.name).map { list -> list.map { it.toModel() } }
 
+    override fun searchByNote(query: String): Flow<List<HealthRecord>> =
+        dao.searchByNote(query).map { list -> list.map { it.toModel() } }
+
     override suspend fun addRecord(record: HealthRecord): Long =
         dao.insert(record.copy(id = 0).toEntity())
 
