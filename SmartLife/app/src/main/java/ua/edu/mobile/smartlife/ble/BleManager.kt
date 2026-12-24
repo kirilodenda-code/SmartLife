@@ -103,6 +103,9 @@ class BleManager(private val context: Context) {
     private val _heartRate = MutableStateFlow<Int?>(null)
     val heartRate: StateFlow<Int?> = _heartRate.asStateFlow()
 
+    private val _battery = MutableStateFlow<Int?>(null)
+    val battery: StateFlow<Int?> = _battery.asStateFlow()
+
     private var gatt: BluetoothGatt? = null
 
     fun connect(address: String) {
@@ -123,6 +126,7 @@ class BleManager(private val context: Context) {
         _connectionState.value = BleConnectionState.DISCONNECTED
         _services.value = emptyList()
         _heartRate.value = null
+        _battery.value = null
     }
 
     private val gattCallback = object : BluetoothGattCallback() {
@@ -145,9 +149,9 @@ class BleManager(private val context: Context) {
 
             // Крок 3: якщо це пульсометр — підписуємося на сповіщення Heart Rate Measurement
             val characteristic = gatt.getService(HEART_RATE_SERVICE)
-                ?.getCharacteristic(HEART_RATE_MEASUREMENT) ?: return
+                ?.getCharacteristic(HEART_RATE_MEASUREMENT) ?: return readBattery(gatt)
             gatt.setCharacteristicNotification(characteristic, true)
-            val descriptor = characteristic.getDescriptor(CLIENT_CONFIG_DESCRIPTOR) ?: return
+            val descriptor = characteristic.getDescriptor(CLIENT_CONFIG_DESCRIPTOR) ?: return readBattery(gatt)
             val enable = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 gatt.writeDescriptor(descriptor, enable)
@@ -156,6 +160,41 @@ class BleManager(private val context: Context) {
                 descriptor.value = enable
                 @Suppress("DEPRECATION")
                 gatt.writeDescriptor(descriptor)
+            }
+        }
+
+        // GATT виконує лише одну операцію за раз, тому батарею читаємо після запису дескриптора
+        override fun onDescriptorWrite(gatt: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
+            readBattery(gatt)
+        }
+
+        private fun readBattery(gatt: BluetoothGatt) {
+            val level = gatt.getService(BATTERY_SERVICE)?.getCharacteristic(BATTERY_LEVEL) ?: return
+            gatt.readCharacteristic(level)
+        }
+
+        override fun onCharacteristicRead(
+            gatt: BluetoothGatt,
+            characteristic: BluetoothGattCharacteristic,
+            value: ByteArray,
+            status: Int
+        ) {
+            if (characteristic.uuid == BATTERY_LEVEL && status == BluetoothGatt.GATT_SUCCESS) {
+                _battery.value = value.firstOrNull()?.toInt()
+            }
+        }
+
+        @Deprecated("Deprecated in Java")
+        override fun onCharacteristicRead(
+            gatt: BluetoothGatt,
+            characteristic: BluetoothGattCharacteristic,
+            status: Int
+        ) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU &&
+                characteristic.uuid == BATTERY_LEVEL && status == BluetoothGatt.GATT_SUCCESS
+            ) {
+                @Suppress("DEPRECATION")
+                _battery.value = characteristic.value?.firstOrNull()?.toInt()
             }
         }
 
@@ -189,6 +228,8 @@ class BleManager(private val context: Context) {
         // Стандартні UUID від Bluetooth SIG (https://www.bluetooth.com/specifications/assigned-numbers/)
         val HEART_RATE_SERVICE: UUID = UUID.fromString("0000180d-0000-1000-8000-00805f9b34fb")
         val HEART_RATE_MEASUREMENT: UUID = UUID.fromString("00002a37-0000-1000-8000-00805f9b34fb")
+        val BATTERY_SERVICE: UUID = UUID.fromString("0000180f-0000-1000-8000-00805f9b34fb")
+        val BATTERY_LEVEL: UUID = UUID.fromString("00002a19-0000-1000-8000-00805f9b34fb")
         val CLIENT_CONFIG_DESCRIPTOR: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
         /**

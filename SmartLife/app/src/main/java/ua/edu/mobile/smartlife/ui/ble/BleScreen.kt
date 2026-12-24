@@ -190,6 +190,7 @@ private fun ConnectionCard(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                state.battery?.let { Text("Заряд батареї: $it%") }
                 state.heartRate?.let { bpm ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.error)

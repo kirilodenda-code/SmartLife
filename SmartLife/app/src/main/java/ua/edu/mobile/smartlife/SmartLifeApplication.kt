@@ -17,5 +17,7 @@ class SmartLifeApplication : Application() {
         container = AppContainer(this)
         // Канали сповіщень треба створити до показу першого сповіщення
         container.notificationHelper.createChannels()
+        // Щоденне сповіщення з підсумком дня о 21:00
+        container.reminderScheduler.scheduleDailySummary()
     }
 }

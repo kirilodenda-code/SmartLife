@@ -1,5 +1,6 @@
 package ua.edu.mobile.smartlife.ui.map
 
+import org.osmdroid.views.overlay.Polyline
 import android.Manifest
 import android.content.Context
 import androidx.compose.foundation.background
@@ -93,8 +94,13 @@ fun MapScreen(
         }
     }
 
+    // Довжина маршруту: сума відстаней між сусідніми за часом записами
+    val routeKm = records.routePoints().zipWithNext { a, b -> a.distanceToAsDouble(b) }.sum() / 1000
+
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Карта записів (${records.size})") }) },
+        topBar = {
+            TopAppBar(title = { Text("Записів: ${records.size}, маршрут ${"%.2f".format(routeKm)} км") })
+        },
         floatingActionButton = {
             Column(
                 horizontalAlignment = Alignment.End,
@@ -268,6 +274,14 @@ private fun MapView.showOverlays(
         override fun longPressHelper(p: GeoPoint): Boolean = false
     }))
 
+    if (records.size > 1) {
+        overlays.add(Polyline(this).apply {
+            setPoints(records.routePoints())
+            outlinePaint.color = android.graphics.Color.BLUE
+            outlinePaint.strokeWidth = 6f
+        })
+    }
+
     records.forEach { record ->
         overlays.add(Marker(this).apply {
             position = GeoPoint(record.latitude!!, record.longitude!!)
@@ -297,6 +311,10 @@ private fun MapView.showOverlays(
     }
     invalidate()
 }
+
+/** Точки записів у хронологічному порядку. */
+private fun List<HealthRecord>.routePoints(): List<GeoPoint> =
+    sortedBy { it.timestamp }.map { GeoPoint(it.latitude!!, it.longitude!!) }
 
 /** Масштабує карту так, щоб було видно всі записи. */
 private fun MapView.showAll(records: List<HealthRecord>) {

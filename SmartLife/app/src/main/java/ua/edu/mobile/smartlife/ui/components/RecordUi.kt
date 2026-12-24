@@ -1,5 +1,6 @@
 package ua.edu.mobile.smartlife.ui.components
 
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Favorite
@@ -21,6 +22,7 @@ val RecordType.icon: ImageVector
         RecordType.WEIGHT -> Icons.Filled.MonitorWeight
         RecordType.SLEEP -> Icons.Filled.Bedtime
         RecordType.MOOD -> Icons.Filled.SentimentSatisfied
+        RecordType.STEPS -> Icons.AutoMirrored.Filled.DirectionsWalk
     }
 
 /** Значення з одиницею виміру, наприклад «0.5 л» або «72 уд/хв». */
