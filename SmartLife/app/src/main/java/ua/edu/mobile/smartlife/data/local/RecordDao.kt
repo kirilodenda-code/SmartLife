@@ -23,6 +23,9 @@ interface RecordDao {
     @Query("SELECT * FROM records WHERE type = :type ORDER BY created_at DESC")
     fun observeByType(type: String): Flow<List<RecordEntity>>
 
+    @Query("SELECT * FROM records WHERE note LIKE '%' || :query || '%' ORDER BY created_at DESC")
+    fun searchByNote(query: String): Flow<List<RecordEntity>>
+
     // CREATE: повертає id нового рядка
     @Insert
     suspend fun insert(record: RecordEntity): Long

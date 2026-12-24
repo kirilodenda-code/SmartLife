@@ -16,6 +16,7 @@ import ua.edu.mobile.smartlife.data.settings.SettingsRepository
 data class LoginUiState(
     val username: String = "",
     val password: String = "",
+    val rememberMe: Boolean = true,
     val usernameError: String? = null,
     val passwordError: String? = null,
     val isLoading: Boolean = false,
@@ -36,6 +37,9 @@ class LoginViewModel(
     fun onPasswordChange(value: String) =
         _uiState.update { it.copy(password = value, passwordError = null, error = null) }
 
+    fun onRememberMeChange(value: Boolean) =
+        _uiState.update { it.copy(rememberMe = value) }
+
     fun login(onSuccess: () -> Unit) {
         val state = _uiState.value
         // 1. Перевірка на клієнті: не надсилаємо на сервер явно некоректні дані
@@ -48,7 +52,11 @@ class LoginViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
-                val session = authRepository.login(state.username, state.password)
+                val session = authRepository.login(
+                    username = state.username,
+                    password = state.password,
+                    rememberMe = state.rememberMe
+                )
                 // Ім'я з сервера використовуємо як ім'я в застосунку
                 settingsRepository.setUserName(session.fullName.substringBefore(' '))
                 _uiState.update { it.copy(isLoading = false, password = "") }

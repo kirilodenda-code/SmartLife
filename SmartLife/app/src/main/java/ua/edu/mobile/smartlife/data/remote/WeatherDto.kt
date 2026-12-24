@@ -19,7 +19,16 @@ data class WeatherResponseDto(
     val latitude: Double,
     val longitude: Double,
     val timezone: String,
-    val current: CurrentWeatherDto
+    val current: CurrentWeatherDto,
+    val daily: DailyDto? = null
+)
+
+/** Прогноз по днях: i-й елемент кожного списку стосується i-го дня. */
+@Serializable
+data class DailyDto(
+    val time: List<String>,
+    @SerialName("temperature_2m_max") val maxTemperature: List<Double>,
+    @SerialName("temperature_2m_min") val minTemperature: List<Double>
 )
 
 @Serializable

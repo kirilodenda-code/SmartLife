@@ -32,9 +32,13 @@ class AppContainer(private val context: Context) {
         Room.databaseBuilder(context, AppDatabase::class.java, "smart_life.db").build()
     }
 
+    private val tokenCipher: TokenCipher by lazy {
+        TokenCipher()
+    }
+
     // by lazy — об'єкт створюється при першому зверненні і далі перевикористовується
     val recordRepository: RecordRepository by lazy {
-        RoomRecordRepository(database.recordDao())
+        RoomRecordRepository(database.recordDao(), tokenCipher)
     }
 
     val settingsRepository: SettingsRepository by lazy {
@@ -72,6 +76,6 @@ class AppContainer(private val context: Context) {
 
     val authRepository: AuthRepository by lazy {
         val api = NetworkModule.createRetrofit(BuildConfig.AUTH_BASE_URL).create(AuthApi::class.java)
-        AuthRepository(api, SessionStorage(context, TokenCipher()))
+        AuthRepository(api, SessionStorage(context, tokenCipher))
     }
 }
