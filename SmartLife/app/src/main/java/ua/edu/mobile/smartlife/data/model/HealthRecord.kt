@@ -6,7 +6,8 @@ enum class RecordType(val title: String, val unit: String) {
     PULSE("Пульс", "уд/хв"),
     WEIGHT("Вага", "кг"),
     SLEEP("Сон", "год"),
-    MOOD("Настрій", "бал")
+    MOOD("Настрій", "бал"),
+    STEPS("Кроки", "кроків")
 }
 
 /**

@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -28,17 +30,30 @@ class RecordsViewModel(
     private val _selectedType = MutableStateFlow<RecordType?>(null)
     val selectedType: StateFlow<RecordType?> = _selectedType.asStateFlow()
 
-    // Коли фільтр змінюється, підписуємося на інший потік записів
+    // Текст пошуку за нотаткою
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
+
+    // Коли змінюється фільтр або пошук, підписуємося на інший потік записів
     @OptIn(ExperimentalCoroutinesApi::class)
-    val records: StateFlow<List<HealthRecord>> = _selectedType
-        .flatMapLatest { type ->
-            if (type == null) recordRepository.observeRecords()
-            else recordRepository.observeRecordsByType(type)
-        }
+    val records: StateFlow<List<HealthRecord>> =
+        combine(_selectedType, _query) { type, text -> type to text }
+            .flatMapLatest { (type, text) ->
+                when {
+                    text.isNotBlank() -> recordRepository.searchByNote(text.trim())
+                        .map { list -> list.filter { type == null || it.type == type } }
+                    type != null -> recordRepository.observeRecordsByType(type)
+                    else -> recordRepository.observeRecords()
+                }
+            }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun selectType(type: RecordType?) {
         _selectedType.value = type
+    }
+
+    fun search(text: String) {
+        _query.value = text
     }
 
     fun addRecord(type: RecordType, value: Double, note: String) {

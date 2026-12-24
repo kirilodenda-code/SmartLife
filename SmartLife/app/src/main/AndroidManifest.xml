@@ -23,6 +23,9 @@
     <!-- Сповіщення: на Android 13+ (API 33) це runtime-дозвіл, його треба запитати -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Крокомір (Android 10+) -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+
     <!-- Камера: дозвіл на зйомку. required="false" — камера не обов'язкова для встановлення -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature

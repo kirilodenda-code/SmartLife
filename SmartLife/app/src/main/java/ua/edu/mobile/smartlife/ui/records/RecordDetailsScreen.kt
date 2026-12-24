@@ -1,5 +1,8 @@
 package ua.edu.mobile.smartlife.ui.records
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,10 +49,14 @@ fun RecordDetailsScreen(
     viewModel: RecordDetailsViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     RecordDetailsContent(
         uiState = uiState,
         onUpdate = viewModel::updateRecord,
-        onDelete = { viewModel.deleteRecord(onDeleted = onBack) },
+        onDelete = {
+            uiState.record?.let { recordPhotoFile(context, it.id).delete() }
+            viewModel.deleteRecord(onDeleted = onBack)
+        },
         onBack = onBack
     )
 }
@@ -106,6 +113,7 @@ fun RecordDetailsContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -127,6 +135,7 @@ fun RecordDetailsContent(
                     }
                 )
             }
+            RecordPhoto(record.id)
             Text("Нотатка", style = MaterialTheme.typography.titleMedium)
             Text(record.note.ifBlank { "—" })
             Text("Місце", style = MaterialTheme.typography.titleMedium)
