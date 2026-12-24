@@ -13,13 +13,16 @@
 
 **Рисунок 1 – Журнал із фільтром**
 
-_Тут скриншот_
+<img width="385" height="840" alt="image" src="https://github.com/user-attachments/assets/517906d9-c349-41be-84b1-4c4944962222" />
+
 
 **Рисунок 2 – Snackbar із текстом запису**
 
-_Тут скриншот_
+<img width="381" height="836" alt="image" src="https://github.com/user-attachments/assets/8c91ffb0-88fc-452f-b1c9-72354083e11f" />
+
 
 **Рисунок 3 – Діалог «Про застосунок»**
 
-_Тут скриншот_
+<img width="381" height="846" alt="image" src="https://github.com/user-attachments/assets/6476878e-2a45-40af-be34-654769d9aedd" />
+
 
