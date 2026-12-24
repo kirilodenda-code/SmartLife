@@ -1,5 +1,9 @@
 package ua.edu.mobile.smartlife.ui.sensors
 
+import kotlinx.coroutines.launch
+import ua.edu.mobile.smartlife.data.model.HealthRecord
+import ua.edu.mobile.smartlife.data.model.RecordType
+import ua.edu.mobile.smartlife.data.repository.RecordRepository
 import android.hardware.Sensor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -26,8 +30,32 @@ data class MotionState(
 )
 
 class SensorsViewModel(
-    private val sensorReader: SensorReader
+    private val sensorReader: SensorReader,
+    private val recordRepository: RecordRepository
 ) : ViewModel() {
+
+    val stepsInfo: SensorInfo? = sensorReader.info(Sensor.TYPE_STEP_COUNTER)
+
+    // Сенсор рахує кроки від увімкнення телефону, тому запам'ятовуємо перше значення
+    private var firstValue: Float? = null
+
+    /** Кроки, пройдені відтоді, як відкрито цей екран. */
+    val steps: StateFlow<Int> = sensorReader.readings(Sensor.TYPE_STEP_COUNTER)
+        .map { values ->
+            val start = firstValue ?: values[0].also { firstValue = it }
+            (values[0] - start).toInt()
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1_000), 0)
+
+    fun saveSteps() {
+        val count = steps.value
+        if (count <= 0) return
+        viewModelScope.launch {
+            recordRepository.addRecord(
+                HealthRecord(type = RecordType.STEPS, value = count.toDouble(), note = "Крокомір")
+            )
+        }
+    }
 
     val accelerometerInfo: SensorInfo? = sensorReader.info(Sensor.TYPE_ACCELEROMETER)
     val gyroscopeInfo: SensorInfo? = sensorReader.info(Sensor.TYPE_GYROSCOPE)

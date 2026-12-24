@@ -1,5 +1,10 @@
 package ua.edu.mobile.smartlife.ui.sensors
 
+import android.Manifest
+import android.os.Build
+import androidx.compose.material3.Button
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import ua.edu.mobile.smartlife.ui.components.rememberPermissionsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -69,6 +74,24 @@ fun SensorsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Android 10+ вимагає дозвіл на розпізнавання активності
+            val activity = rememberPermissionsState(
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    listOf(Manifest.permission.ACTIVITY_RECOGNITION)
+                } else {
+                    emptyList()
+                }
+            )
+            SensorCard("Крокомір", Icons.AutoMirrored.Filled.DirectionsWalk, viewModel.stepsInfo) {
+                if (activity.granted) {
+                    val steps by viewModel.steps.collectAsStateWithLifecycle()
+                    Text("Кроків: $steps", style = MaterialTheme.typography.titleLarge)
+                    Button(onClick = viewModel::saveSteps, enabled = steps > 0) { Text("Зберегти в журнал") }
+                } else {
+                    Button(onClick = activity.request) { Text("Дозволити підрахунок кроків") }
+                }
+            }
+
             SensorCard("Акселерометр", Icons.Filled.Vibration, viewModel.accelerometerInfo) {
                 Axis("X", motion.x, "м/с²")
                 Axis("Y", motion.y, "м/с²")

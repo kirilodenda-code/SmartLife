@@ -17,6 +17,7 @@ data class LocationUiState(
     val isLoading: Boolean = false,
     val isTracking: Boolean = false,
     val location: LocationData? = null,
+    val firstLocation: LocationData? = null, // перше вимірювання
     val updatesCount: Int = 0,
     val error: String? = null
 )
@@ -40,6 +41,7 @@ class LocationViewModel(
                     it.copy(
                         isLoading = false,
                         location = location ?: it.location,
+                        firstLocation = it.firstLocation ?: location,
                         error = if (location == null) "Не вдалося визначити місцезнаходження. Чи увімкнено геолокацію?" else null
                     )
                 }
@@ -63,7 +65,11 @@ class LocationViewModel(
             locationClient.locationUpdates(intervalMs = 5_000)
                 .catch { e -> _uiState.update { it.copy(isTracking = false, error = e.message) } }
                 .collect { location ->
-                    _uiState.update { it.copy(location = location, updatesCount = it.updatesCount + 1) }
+                    _uiState.update { it.copy(
+                        location = location,
+                        firstLocation = it.firstLocation ?: location,
+                        updatesCount = it.updatesCount + 1
+                    ) }
                 }
         }
     }
